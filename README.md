@@ -1,6 +1,6 @@
-# Kubernetes Federation Management Panel
+# Kubernetes Federation Management Panel Template
 
-A modern Vue.js dashboard for managing Kubernetes cluster federation with NuNet DMS orchestrator.
+A modern Vue.js dashboard template for managing Kubernetes cluster federation with NuNet DMS orchestrator.
 
 ## Features
 

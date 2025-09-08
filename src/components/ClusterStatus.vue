@@ -186,7 +186,7 @@ onUnmounted(() => {
 }
 
 .cluster-card {
-  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  background: var(--color-background-soft);
   border-radius: 8px;
   padding: 1rem;
   border: var(--border-3d);
@@ -197,6 +197,10 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+:global(.dark-theme) .cluster-card {
+  background: linear-gradient(145deg, #2c313c, #282c34);
+}
+
 .cluster-card::before {
   content: '';
   position: absolute;
@@ -204,12 +208,20 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(97, 175, 239, 0.3), transparent);
   border-radius: 8px 8px 0 0;
+}
+
+:global(.light-theme) .cluster-card::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
 }
 
 .cluster-card:hover {
   transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+:global(.light-theme) .cluster-card:hover {
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.9), 0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
@@ -256,16 +268,31 @@ onUnmounted(() => {
 }
 
 .status-indicator.healthy {
+  background: rgba(152, 195, 121, 0.2);
+  color: #98c379;
+}
+
+:global(.light-theme) .status-indicator.healthy {
   background: #dcfce7;
   color: #166534;
 }
 
 .status-indicator.warning {
+  background: rgba(229, 192, 123, 0.2);
+  color: #e5c07b;
+}
+
+:global(.light-theme) .status-indicator.warning {
   background: #fef3c7;
   color: #92400e;
 }
 
 .status-indicator.critical {
+  background: rgba(224, 108, 117, 0.2);
+  color: #e06c75;
+}
+
+:global(.light-theme) .status-indicator.critical {
   background: #fee2e2;
   color: #991b1b;
 }
@@ -273,6 +300,11 @@ onUnmounted(() => {
 .status-indicator.offline {
   background: #f3f4f6;
   color: #374151;
+}
+
+:global(.dark-theme) .status-indicator.offline {
+  background: rgba(130, 137, 151, 0.2);
+  color: #828997;
 }
 
 .cluster-info {
@@ -294,7 +326,7 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem;
-  background: linear-gradient(145deg, #ffffff, #f3f4f6);
+  background: var(--color-background-mute);
   border-radius: 4px;
   border: var(--border-3d);
   font-size: 0.8rem;
@@ -303,6 +335,10 @@ onUnmounted(() => {
 }
 
 .info-item:hover {
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(62, 68, 81, 0.5);
+}
+
+:global(.light-theme) .info-item:hover {
   box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.9), inset -1px -1px 3px rgba(0, 0, 0, 0.08);
 }
 

@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import OrchestratorLogs from './components/OrchestratorLogs.vue'
 import ClusterStatus from './components/ClusterStatus.vue'
 import NodeDetails from './components/NodeDetails.vue'
 import PodDetails from './components/PodDetails.vue'
 import LogModal from './components/LogModal.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
+import { useTheme } from './composables/useTheme'
+
+// Инициализация системы тем
+const { theme } = useTheme()
+
+// Применяем тему при монтировании компонента
+onMounted(() => {
+  // Тема уже применяется в useTheme composable
+})
 
 interface LogModalData {
   isVisible: boolean
@@ -76,15 +86,18 @@ const handleDescribePod = (podId: string, podName: string) => {
             <p>NuNet DMS Orchestrator Management</p>
           </div>
         </div>
-        <div class="status-indicators">
-          <div class="status-item">
-            <div class="status-dot healthy"></div>
-            <span>Orchestrator Online</span>
+        <div class="header-right">
+          <div class="status-indicators">
+            <div class="status-item">
+              <div class="status-dot healthy"></div>
+              <span>Orchestrator Online</span>
+            </div>
+            <div class="status-item">
+              <div class="status-dot healthy"></div>
+              <span>Federation Active</span>
+            </div>
           </div>
-          <div class="status-item">
-            <div class="status-dot healthy"></div>
-            <span>Federation Active</span>
-          </div>
+          <ThemeToggle />
         </div>
       </div>
     </header>
@@ -136,14 +149,27 @@ const handleDescribePod = (podId: string, podName: string) => {
 <style scoped>
 .app {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, #1e2127 0%, #21252b 100%);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background 0.3s ease;
+}
+
+/* Light theme styles */
+:global(.light-theme) .app {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
 .app-header {
+  background: linear-gradient(135deg, #2c313c 0%, #3e4451 50%, #282c34 100%);
+  border-bottom: 1px solid rgba(62, 68, 81, 0.3);
+  padding: 1.5rem 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+:global(.light-theme) .app-header {
   background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef7cd 100%);
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 1.5rem 2rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -153,6 +179,12 @@ const handleDescribePod = (podId: string, podName: string) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .logo-section {
@@ -177,6 +209,14 @@ const handleDescribePod = (podId: string, podName: string) => {
   margin: 0;
   font-size: 1.75rem;
   font-weight: 700;
+  background: linear-gradient(135deg, #e6e6e6, #abb2bf);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: all 0.3s ease;
+}
+
+:global(.light-theme) .title-section h1 {
   background: linear-gradient(135deg, #0f172a, #334155);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -185,9 +225,14 @@ const handleDescribePod = (podId: string, podName: string) => {
 
 .title-section p {
   margin: 0.25rem 0 0 0;
-  color: #64748b;
+  color: #828997;
   font-size: 0.95rem;
   font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+:global(.light-theme) .title-section p {
+  color: #64748b;
 }
 
 .status-indicators {
@@ -200,8 +245,13 @@ const handleDescribePod = (podId: string, podName: string) => {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: #475569;
+  color: #abb2bf;
   font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+:global(.light-theme) .status-item {
+  color: #475569;
 }
 
 .status-dot {
@@ -263,16 +313,26 @@ const handleDescribePod = (podId: string, podName: string) => {
 }
 
 .dashboard-section {
-  background: white;
+  background: #282c34;
   border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(62, 68, 81, 0.5);
   transition: all 0.3s ease;
 }
 
+:global(.light-theme) .dashboard-section {
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
 .dashboard-section:hover {
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.4);
   transform: translateY(-1px);
+}
+
+:global(.light-theme) .dashboard-section:hover {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Responsive Design */

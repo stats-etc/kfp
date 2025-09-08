@@ -175,9 +175,13 @@ onUnmounted(() => {
   font-family: 'Courier New', monospace;
   font-size: 0.85rem;
   line-height: 1.4;
-  transition: background-color 0.2s ease;
-  background: white;
+  transition: all 0.2s ease;
+  background: var(--color-background);
   border: 1px solid var(--color-border);
+}
+
+:global(.dark-theme) .log-entry {
+  background: var(--color-background-mute);
 }
 
 .log-timestamp {
@@ -194,16 +198,32 @@ onUnmounted(() => {
   color: #22c55e;
 }
 
+:global(.dark-theme) .log-info .log-level {
+  color: #98c379;
+}
+
 .log-warn .log-level {
   color: #f59e0b;
+}
+
+:global(.dark-theme) .log-warn .log-level {
+  color: #e5c07b;
 }
 
 .log-error .log-level {
   color: #ef4444;
 }
 
+:global(.dark-theme) .log-error .log-level {
+  color: #e06c75;
+}
+
 .log-debug .log-level {
   color: #8b5cf6;
+}
+
+:global(.dark-theme) .log-debug .log-level {
+  color: #c678dd;
 }
 
 .log-message {

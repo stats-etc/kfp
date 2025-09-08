@@ -1,3 +1,7 @@
+@import './base.css';
+
+/* Light Theme Variables */
+:root.light-theme,
 :root {
   --color-background: linear-gradient(145deg, #ffffff, #f8f9fa);
   --color-background-soft: linear-gradient(145deg, #f8f9fa, #e5e7eb);
@@ -23,7 +27,31 @@
   --border-3d: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-@import './base.css';
+/* Dark Theme Variables */
+:root.dark-theme {
+  --color-background: linear-gradient(145deg, #1e2127, #282c34);
+  --color-background-soft: linear-gradient(145deg, #282c34, #2c313c);
+  --color-background-mute: linear-gradient(145deg, #2c313c, #3e4451);
+  
+  --color-border: #3e4451;
+  --color-border-hover: #5c6370;
+  
+  --color-heading: #e6e6e6;
+  --color-text: #abb2bf;
+  --color-text-mute: #828997;
+  
+  --color-primary: #61afef;
+  --color-primary-hover: #4a90e2;
+  --color-success: #98c379;
+  --color-warning: #e5c07b;
+  --color-error: #e06c75;
+  
+  /* 3D Effect Variables for Dark Theme - improved */
+  --shadow-light: 0 2px 8px rgba(30, 33, 39, 0.9);
+  --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 2px 2px 4px rgba(30, 33, 39, 0.9), inset -2px -2px 4px rgba(0, 0, 0, 0.4);
+  --border-3d: 1px solid rgba(62, 68, 81, 0.6);
+}
 
 /* Global 3D Styles */
 .card-3d {
@@ -37,6 +65,10 @@
 
 .card-3d:hover {
   transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.light-theme .card-3d:hover {
   box-shadow: 0 4px 16px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
@@ -47,22 +79,36 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  background: linear-gradient(90deg, transparent, rgba(97, 175, 239, 0.3), transparent);
   border-radius: 12px 12px 0 0;
 }
 
+.light-theme .card-3d::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+}
+
 .button-3d {
-  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  background: linear-gradient(145deg, #3e4451, #2c313c);
   border: var(--border-3d);
   border-radius: 8px;
   box-shadow: var(--shadow-light), var(--shadow-dark);
   transition: all 0.2s ease;
   position: relative;
   overflow: hidden;
+  color: var(--color-text);
+}
+
+.light-theme .button-3d {
+  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  color: #374151;
 }
 
 .button-3d:hover {
   transform: translateY(-1px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.light-theme .button-3d:hover {
   box-shadow: 0 2px 12px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
@@ -95,8 +141,14 @@
 body {
   margin: 0;
   padding: 0;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background: linear-gradient(135deg, #1e2127 0%, #21252b 100%);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background 0.3s ease;
+}
+
+/* Light theme body */
+.light-theme body {
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
 a {
@@ -109,7 +161,7 @@ a:hover {
   color: #1d4ed8;
 }
 
-/* Custom scrollbar styles */
+/* Custom scrollbar styles - Light Theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -127,6 +179,19 @@ a:hover {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+/* Custom scrollbar styles - Dark Theme */
+.dark-theme ::-webkit-scrollbar-track {
+  background: #2c313c;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb {
+  background: #5c6370;
+}
+
+.dark-theme ::-webkit-scrollbar-thumb:hover {
+  background: #828997;
 }
 
 /* Focus styles for accessibility */
@@ -147,4 +212,110 @@ button {
   border: none;
   background: none;
   font-family: inherit;
+}
+
+/* Global Component Styles - Dark Theme by Default */
+.node-card,
+.pod-card,
+.modal-content,
+.card-3d {
+  background: linear-gradient(145deg, #282c34, #2c313c) !important;
+  border-color: rgba(62, 68, 81, 0.6) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+.node-card::before,
+.pod-card::before,
+.card-3d::before {
+  background: linear-gradient(90deg, transparent, rgba(97, 175, 239, 0.3), transparent) !important;
+}
+
+.status-healthy {
+  color: #98c379 !important;
+}
+
+.status-warning {
+  color: #e5c07b !important;
+}
+
+.status-critical {
+  color: #e06c75 !important;
+}
+
+.status-offline {
+  color: #828997 !important;
+}
+
+.metric-item,
+.info-item {
+  background: linear-gradient(145deg, #1e2127, #282c34) !important;
+  border-color: rgba(62, 68, 81, 0.4) !important;
+}
+
+.modal-overlay {
+  background: rgba(0, 0, 0, 0.8) !important;
+}
+
+.button-3d {
+  background: linear-gradient(145deg, #3e4451, #2c313c) !important;
+  border-color: rgba(62, 68, 81, 0.6) !important;
+}
+
+.input-3d {
+  background: linear-gradient(145deg, #1e2127, #282c34) !important;
+  color: var(--color-text) !important;
+  border-color: rgba(62, 68, 81, 0.5) !important;
+}
+
+/* Light Theme Overrides */
+.light-theme .node-card,
+.light-theme .pod-card,
+.light-theme .modal-content,
+.light-theme .card-3d {
+  background: linear-gradient(145deg, #ffffff, #f8f9fa) !important;
+  border-color: rgba(226, 232, 240, 0.8) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.light-theme .node-card::before,
+.light-theme .pod-card::before,
+.light-theme .card-3d::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent) !important;
+}
+
+.light-theme .status-healthy {
+  color: #22c55e !important;
+}
+
+.light-theme .status-warning {
+  color: #f59e0b !important;
+}
+
+.light-theme .status-critical {
+  color: #ef4444 !important;
+}
+
+.light-theme .status-offline {
+  color: #6b7280 !important;
+}
+
+.light-theme .metric-item,
+.light-theme .info-item {
+  background: linear-gradient(145deg, #ffffff, #f3f4f6) !important;
+  border-color: rgba(226, 232, 240, 0.8) !important;
+}
+
+.light-theme .modal-overlay {
+  background: rgba(0, 0, 0, 0.5) !important;
+}
+
+.light-theme .button-3d {
+  background: linear-gradient(145deg, #f8f9fa, #e5e7eb) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.light-theme .input-3d {
+  background: linear-gradient(145deg, #ffffff, #f8f9fa) !important;
+  color: #374151 !important;
+  border-color: rgba(226, 232, 240, 0.8) !important;
 }

@@ -510,7 +510,7 @@ onUnmounted(() => {
   font-size: 0.8rem;
   line-height: 1.4;
   padding: 1rem;
-  background: white;
+  background: var(--color-background);
   color: var(--color-text);
 }
 
@@ -523,7 +523,7 @@ onUnmounted(() => {
 }
 
 .log-timestamp {
-  color: #888;
+  color: var(--color-text-mute);
   min-width: 100px;
   flex-shrink: 0;
 }
@@ -535,15 +535,15 @@ onUnmounted(() => {
 }
 
 .level-error .log-level {
-  color: #ff6b6b;
+  color: var(--color-error);
 }
 
 .level-warn .log-level {
-  color: #ffd93d;
+  color: var(--color-warning);
 }
 
 .level-info .log-level {
-  color: #6bcf7f;
+  color: var(--color-success);
 }
 
 .level-debug .log-level {
@@ -565,7 +565,7 @@ onUnmounted(() => {
 .no-logs {
   text-align: center;
   padding: 2rem;
-  color: #888;
+  color: var(--color-text-mute);
   font-style: italic;
 }
 
@@ -595,17 +595,17 @@ onUnmounted(() => {
 }
 
 .logs-container::-webkit-scrollbar-track {
-  background: #2a2a2a;
+  background: var(--color-background-mute);
   border-radius: 4px;
 }
 
 .logs-container::-webkit-scrollbar-thumb {
-  background: #555;
+  background: var(--color-border);
   border-radius: 4px;
 }
 
 .logs-container::-webkit-scrollbar-thumb:hover {
-  background: #777;
+  background: var(--color-border-hover);
 }
 
 /* Responsive design */

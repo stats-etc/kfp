@@ -323,7 +323,7 @@ onUnmounted(() => {
 }
 
 .node-card {
-  background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  background: var(--color-background-soft);
   border-radius: 8px;
   padding: 1.25rem;
   border: var(--border-3d);
@@ -346,6 +346,10 @@ onUnmounted(() => {
 
 .node-card:hover {
   transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+:global(.light-theme) .node-card:hover {
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.9), 0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
@@ -390,16 +394,31 @@ onUnmounted(() => {
 }
 
 .status-badge.ready {
+  background: rgba(152, 195, 121, 0.2);
+  color: #98c379;
+}
+
+:global(.light-theme) .status-badge.ready {
   background: #dcfce7;
   color: #166534;
 }
 
 .status-badge.not-ready {
+  background: rgba(224, 108, 117, 0.2);
+  color: #e06c75;
+}
+
+:global(.light-theme) .status-badge.not-ready {
   background: #fee2e2;
   color: #991b1b;
 }
 
 .status-badge.unknown {
+  background: rgba(229, 192, 123, 0.2);
+  color: #e5c07b;
+}
+
+:global(.light-theme) .status-badge.unknown {
   background: #fef3c7;
   color: #92400e;
 }
@@ -423,7 +442,7 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem;
-  background: linear-gradient(145deg, #ffffff, #f3f4f6);
+  background: var(--color-background-mute);
   border-radius: 4px;
   border: var(--border-3d);
   font-size: 0.8rem;
@@ -432,6 +451,10 @@ onUnmounted(() => {
 }
 
 .info-item:hover {
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(62, 68, 81, 0.5);
+}
+
+:global(.light-theme) .info-item:hover {
   box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.9), inset -1px -1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -462,7 +485,7 @@ onUnmounted(() => {
   flex: 1;
   padding: 0.5rem 1rem;
   border: var(--border-3d);
-  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  background: var(--color-background-soft);
   color: var(--color-text);
   border-radius: 6px;
   cursor: pointer;
@@ -480,12 +503,20 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  background: linear-gradient(90deg, transparent, rgba(97, 175, 239, 0.3), transparent);
   border-radius: 6px 6px 0 0;
+}
+
+:global(.light-theme) .action-btn::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
 }
 
 .action-btn:hover {
   transform: translateY(-1px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+:global(.light-theme) .action-btn:hover {
   box-shadow: 0 2px 12px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
