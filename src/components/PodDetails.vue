@@ -684,18 +684,38 @@ onUnmounted(() => {
 .action-btn {
   flex: 1;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
-  color: var(--color-text);
+  border: var(--border-3d);
   border-radius: 6px;
+  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  color: var(--color-text);
   cursor: pointer;
-  font-size: 0.8rem;
   transition: all 0.2s ease;
+  font-size: 0.8rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  border-radius: 6px 6px 0 0;
 }
 
 .action-btn:hover {
-  background: var(--color-background-mute);
   transform: translateY(-1px);
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-inset);
 }
 
 .action-btn.logs {
