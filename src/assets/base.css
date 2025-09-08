@@ -1,0 +1,134 @@
+/* Pastel color palette - 3 color scheme */
+:root {
+  /* Primary pastel colors */
+  --pastel-blue: #a7c7e7;      /* Soft blue */
+  --pastel-mint: #b8e6b8;      /* Soft mint green */
+  --pastel-peach: #ffd1a9;     /* Soft peach */
+  
+  /* Color variations */
+  --pastel-blue-light: #d4e6f7;
+  --pastel-blue-dark: #8bb3d9;
+  
+  --pastel-mint-light: #d4f4d4;
+  --pastel-mint-dark: #9dd99d;
+  
+  --pastel-peach-light: #ffe4cc;
+  --pastel-peach-dark: #ffbe85;
+  
+  /* Neutral colors */
+  --white: #ffffff;
+  --white-soft: #fefefe;
+  --white-mute: #f8fafc;
+  
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  
+  /* Status colors */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+/* Semantic color variables for this project */
+:root {
+  --color-primary: var(--pastel-blue);
+  --color-secondary: var(--pastel-mint);
+  --color-accent: var(--pastel-peach);
+  
+  --color-background: var(--white);
+  --color-background-soft: var(--gray-50);
+  --color-background-mute: var(--gray-100);
+  
+  --color-border: var(--gray-200);
+  --color-border-hover: var(--gray-300);
+  
+  --color-heading: var(--gray-800);
+  --color-text: var(--gray-700);
+  --color-text-mute: var(--gray-500);
+  
+  --section-gap: 160px;
+}
+
+/* Base styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  font-weight: normal;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-background);
+  transition: color 0.3s, background-color 0.3s;
+  line-height: 1.6;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-heading);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p {
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+/* Form elements */
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.5rem;
+  transition: border-color 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+/* Button base styles */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  transition: all 0.2s ease;
+}
+
+/* Utility classes */
+.text-muted {
+  color: var(--color-text-mute);
+}
+
+.border {
+  border: 1px solid var(--color-border);
+}
+
+.rounded {
+  border-radius: 6px;
+}
+
+.shadow {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
