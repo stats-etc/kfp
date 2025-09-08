@@ -96,7 +96,7 @@ const generateMockClusters = (): Cluster[] => {
   const statuses: Cluster['status'][] = ['healthy', 'warning', 'critical', 'offline']
   const regions = ['us-east-1', 'us-west-2', 'eu-central-1', 'ap-southeast-1', 'ap-northeast-1']
   
-  return Array.from({ length: 6 }, (_, i) => ({
+  return Array.from({ length: 2 }, (_, i) => ({
     id: `cluster-${i + 1}`,
     name: `K8s-Cluster-${i + 1}`,
     status: statuses[Math.floor(Math.random() * statuses.length)],
@@ -169,9 +169,10 @@ onUnmounted(() => {
 }
 
 .clusters-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
+  padding: 1rem 0;
 }
 
 .cluster-card {

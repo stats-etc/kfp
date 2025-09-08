@@ -5,8 +5,14 @@
       <div class="filters">
         <select v-model="selectedNodeId" @change="loadPods">
           <option value="">Select Node</option>
-          <option v-for="node in nodes" :key="node.id" :value="node.id">
-            {{ node.name }}
+          <option 
+            v-for="node in nodes" 
+            :key="node.id" 
+            :value="node.isHeader ? '' : node.id"
+            :disabled="node.isHeader"
+            :style="node.isHeader ? 'font-weight: bold; color: #666; background: #f5f5f5;' : ''"
+          >
+            {{ node.name }} {{ !node.isHeader && selectedNodeId === node.id ? '(Current)' : '' }}
           </option>
         </select>
         <select v-model="statusFilter" @change="filterPods">
@@ -59,6 +65,14 @@
             <div class="metadata-item">
               <span class="metadata-label">Image:</span>
               <span class="metadata-value">{{ pod.image }}</span>
+            </div>
+            <div class="metadata-item">
+              <span class="metadata-label">Pod IP:</span>
+              <span class="metadata-value">{{ pod.ip }}</span>
+            </div>
+            <div class="metadata-item">
+              <span class="metadata-label">Host IP:</span>
+              <span class="metadata-value">{{ pod.hostIP }}</span>
             </div>
             <div class="metadata-item">
               <span class="metadata-label">Created:</span>
@@ -130,11 +144,20 @@
     <div v-else class="empty-state">
       <p>Please select a node to view pod details.</p>
     </div>
+    
+    <!-- Pod Describe Modal -->
+    <PodDescribeModal 
+      :is-visible="showDescribeModal"
+      :pod-id="selectedPodForDescribe.id"
+      :pod-name="selectedPodForDescribe.name"
+      @close="closeDescribeModal"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import PodDescribeModal from './PodDescribeModal.vue'
 
 interface Pod {
   id: string
@@ -144,6 +167,8 @@ interface Pod {
   image: string
   createdAt: Date
   restartCount: number
+  ip: string
+  hostIP: string
   resources: {
     cpu: {
       used: number // in millicores
@@ -161,10 +186,20 @@ interface Pod {
   nodeId: string
 }
 
+
+
 interface Node {
   id: string
   name: string
+  isHeader?: boolean
+  clusterId?: string
 }
+
+interface Props {
+  selectedNodeId?: string
+}
+
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   viewLogs: [podId: string, podName: string]
@@ -214,8 +249,16 @@ const viewPodLogs = (pod: Pod) => {
   emit('viewLogs', pod.id, pod.name)
 }
 
+const showDescribeModal = ref(false)
+const selectedPodForDescribe = ref({ id: '', name: '' })
+
 const describePod = (pod: Pod) => {
-  emit('describePod', pod.id, pod.name)
+  selectedPodForDescribe.value = { id: pod.id, name: pod.name }
+  showDescribeModal.value = true
+}
+
+const closeDescribeModal = () => {
+  showDescribeModal.value = false
 }
 
 const filterPods = () => {
@@ -250,14 +293,17 @@ const loadPods = () => {
     // Adjust status probabilities (more running pods)
     const adjustedStatus = Math.random() < 0.7 ? 'running' : status
     
+    const podNumber = i + 1
     return {
-      id: `${selectedNodeId.value}-pod-${i + 1}`,
+      id: `${selectedNodeId.value}-pod-${podNumber}`,
       name: `pod-${Math.random().toString(36).substring(7)}`,
       namespace: namespaces[Math.floor(Math.random() * namespaces.length)],
       status: adjustedStatus,
       image: images[Math.floor(Math.random() * images.length)],
       createdAt: new Date(Date.now() - createdHoursAgo * 60 * 60 * 1000),
       restartCount: Math.floor(Math.random() * 5),
+      ip: `10.244.${Math.floor(Math.random() * 10) + 1}.${podNumber + 10}`,
+      hostIP: `192.168.1.${Math.floor(Math.random() * 20) + 11}`,
       resources: {
         cpu: {
           used: Math.floor(Math.random() * 800) + 50,
@@ -279,12 +325,32 @@ const loadPods = () => {
   })
 }
 
-// Generate mock nodes
+// Generate mock nodes based on available clusters with hierarchical structure
 const generateMockNodes = (): Node[] => {
-  return Array.from({ length: 12 }, (_, i) => ({
-    id: `node-${i + 1}`,
-    name: `node-${i + 1}`
-  }))
+  const allNodes: Node[] = []
+  
+  // Generate nodes for each cluster
+  for (let clusterId = 1; clusterId <= 2; clusterId++) {
+    const nodeCount = Math.floor(Math.random() * 8) + 3
+    
+    // Add cluster header as disabled option
+    allNodes.push({
+      id: `cluster-${clusterId}-header`,
+      name: `── K8s-Cluster-${clusterId} ──`,
+      isHeader: true
+    })
+    
+    // Add nodes for this cluster
+    for (let nodeIdx = 1; nodeIdx <= nodeCount; nodeIdx++) {
+      allNodes.push({
+        id: `cluster-${clusterId}-node-${nodeIdx}`,
+        name: `  └─ node-${nodeIdx}`,
+        clusterId: `cluster-${clusterId}`
+      })
+    }
+  }
+  
+  return allNodes
 }
 
 // Update pod data periodically
@@ -301,6 +367,14 @@ const updatePodData = () => {
     }
   })
 }
+
+// Watch for external node selection
+watch(() => props.selectedNodeId, (newNodeId) => {
+  if (newNodeId && newNodeId !== selectedNodeId.value) {
+    selectedNodeId.value = newNodeId
+    loadPods()
+  }
+}, { immediate: true })
 
 onMounted(() => {
   nodes.value = generateMockNodes()
@@ -356,6 +430,10 @@ onUnmounted(() => {
 .pods-container {
   max-height: 700px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
 }
 
 .pods-stats {
@@ -399,17 +477,20 @@ onUnmounted(() => {
 }
 
 .pods-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
 .pod-card {
-  background: var(--color-background);
+  background: var(--color-background-soft);
   border-radius: 8px;
   padding: 1rem;
-  border: 2px solid transparent;
-  transition: all 0.3s ease;
+  border: 1px solid var(--color-border);
+  transition: all 0.2s ease;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .pod-card:hover {
@@ -579,6 +660,7 @@ onUnmounted(() => {
 .pod-actions {
   display: flex;
   gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .action-btn {

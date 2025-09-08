@@ -22,6 +22,9 @@ const logModal = ref<LogModalData>({
   resourceType: 'orchestrator'
 })
 
+const selectedClusterId = ref('')
+const selectedNodeId = ref('')
+
 const showLogModal = (resourceId: string, resourceName: string, resourceType: 'node' | 'pod' | 'orchestrator') => {
   logModal.value = {
     isVisible: true,
@@ -37,7 +40,8 @@ const closeLogModal = () => {
 }
 
 const handleClusterSelected = (cluster: any) => {
-  console.log('Cluster selected:', cluster)
+  selectedClusterId.value = cluster.id
+  selectedNodeId.value = '' // Reset node selection when cluster changes
 }
 
 const handleViewNodeLogs = (nodeId: string, nodeName: string) => {
@@ -45,7 +49,7 @@ const handleViewNodeLogs = (nodeId: string, nodeName: string) => {
 }
 
 const handleViewNodePods = (nodeId: string, nodeName: string) => {
-  console.log('View pods for node:', nodeId, nodeName)
+  selectedNodeId.value = nodeId
 }
 
 const handleViewPodLogs = (podId: string, podName: string) => {
@@ -100,6 +104,7 @@ const handleDescribePod = (podId: string, podName: string) => {
         <!-- Node Details Section -->
         <section class="dashboard-section node-section">
           <NodeDetails 
+            :selected-cluster-id="selectedClusterId"
             @view-logs="handleViewNodeLogs"
             @view-pods="handleViewNodePods"
           />
@@ -108,6 +113,7 @@ const handleDescribePod = (podId: string, podName: string) => {
         <!-- Pod Details Section -->
         <section class="dashboard-section pod-section">
           <PodDetails 
+            :selected-node-id="selectedNodeId"
             @view-logs="handleViewPodLogs"
             @describe-pod="handleDescribePod"
           />
@@ -230,12 +236,14 @@ const handleDescribePod = (podId: string, podName: string) => {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto auto auto;
   gap: 2rem;
   grid-template-areas:
-    "logs cluster"
-    "nodes pods";
+    "logs"
+    "cluster"
+    "nodes"
+    "pods";
 }
 
 .logs-section {

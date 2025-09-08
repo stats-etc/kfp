@@ -167,9 +167,17 @@ onUnmounted(() => {
 
 .log-entry {
   display: flex;
+  align-items: flex-start;
   gap: 1rem;
-  padding: 0.25rem 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  transition: background-color 0.2s ease;
+  background: white;
+  border: 1px solid var(--color-border);
 }
 
 .log-timestamp {

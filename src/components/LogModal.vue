@@ -510,8 +510,8 @@ onUnmounted(() => {
   font-size: 0.8rem;
   line-height: 1.4;
   padding: 1rem;
-  background: #1a1a1a;
-  color: #e5e5e5;
+  background: white;
+  color: var(--color-text);
 }
 
 .log-line {
@@ -552,7 +552,7 @@ onUnmounted(() => {
 
 .log-message {
   flex: 1;
-  color: #e5e5e5;
+  color: var(--color-text);
 }
 
 .log-message :deep(mark) {

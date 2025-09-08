@@ -31,6 +31,14 @@
           
           <div class="node-specs">
             <div class="spec-item">
+              <span class="spec-label">IP Address:</span>
+              <span class="spec-value">{{ node.ip }}</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Hostname:</span>
+              <span class="spec-value">{{ node.hostname }}</span>
+            </div>
+            <div class="spec-item">
               <span class="spec-label">CPU:</span>
               <span class="spec-value">{{ node.cpu.cores }} cores</span>
             </div>
@@ -112,13 +120,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 
 interface Node {
   id: string
   name: string
   status: 'ready' | 'not-ready' | 'unknown'
   role: 'master' | 'worker'
+  ip: string
+  hostname: string
   cpu: {
     cores: number
     usage: number
@@ -138,10 +148,18 @@ interface Node {
   clusterId: string
 }
 
+
+
 interface Cluster {
   id: string
   name: string
 }
+
+interface Props {
+  selectedClusterId?: string
+}
+
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   viewLogs: [nodeId: string, nodeName: string]
@@ -181,11 +199,14 @@ const loadNodes = () => {
   const nodeCount = Math.floor(Math.random() * 8) + 3
   nodes.value = Array.from({ length: nodeCount }, (_, i) => {
     const isMaster = i === 0
+    const nodeNumber = i + 1
     return {
-      id: `${selectedClusterId.value}-node-${i + 1}`,
-      name: `node-${i + 1}`,
+      id: `${selectedClusterId.value}-node-${nodeNumber}`,
+      name: `node-${nodeNumber}`,
       status: Math.random() > 0.1 ? 'ready' : (Math.random() > 0.5 ? 'not-ready' : 'unknown'),
       role: isMaster ? 'master' : 'worker',
+      ip: `192.168.1.${10 + nodeNumber}`,
+      hostname: `k8s-node-${nodeNumber}.cluster.local`,
       cpu: {
         cores: isMaster ? 8 : Math.floor(Math.random() * 16) + 4,
         usage: Math.floor(Math.random() * 80) + 10
@@ -209,7 +230,7 @@ const loadNodes = () => {
 
 // Generate mock clusters
 const generateMockClusters = (): Cluster[] => {
-  return Array.from({ length: 6 }, (_, i) => ({
+  return Array.from({ length: 2 }, (_, i) => ({
     id: `cluster-${i + 1}`,
     name: `K8s-Cluster-${i + 1}`
   }))
@@ -232,6 +253,14 @@ const updateNodeData = () => {
     }
   })
 }
+
+// Watch for external cluster selection
+watch(() => props.selectedClusterId, (newClusterId) => {
+  if (newClusterId && newClusterId !== selectedClusterId.value) {
+    selectedClusterId.value = newClusterId
+    loadNodes()
+  }
+}, { immediate: true })
 
 onMounted(() => {
   clusters.value = generateMockClusters()
@@ -285,8 +314,8 @@ onUnmounted(() => {
 }
 
 .nodes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
 }
 
