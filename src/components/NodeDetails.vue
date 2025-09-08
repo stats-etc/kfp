@@ -29,73 +29,49 @@
             </div>
           </div>
           
-          <div class="node-specs">
-            <div class="spec-item">
-              <span class="spec-label">IP Address:</span>
-              <span class="spec-value">{{ node.ip }}</span>
+          <div class="node-info">
+            <div class="node-basic-info">
+              <div class="info-item">
+                <span class="info-label">IP:</span>
+                <span class="info-value">{{ node.ip }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Host:</span>
+                <span class="info-value">{{ node.hostname }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">CPU:</span>
+                <span class="info-value">{{ node.cpu.cores }} cores</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Pods:</span>
+                <span class="info-value">{{ node.pods.running }}/{{ node.pods.capacity }}</span>
+              </div>
             </div>
-            <div class="spec-item">
-              <span class="spec-label">Hostname:</span>
-              <span class="spec-value">{{ node.hostname }}</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">CPU:</span>
-              <span class="spec-value">{{ node.cpu.cores }} cores</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Memory:</span>
-              <span class="spec-value">{{ formatMemory(node.memory.total) }}</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Storage:</span>
-              <span class="spec-value">{{ formatStorage(node.storage.total) }}</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Pods:</span>
-              <span class="spec-value">{{ node.pods.running }}/{{ node.pods.capacity }}</span>
+            
+            <div class="node-metrics">
+              <PieChart3D 
+                :value="node.cpu.usage" 
+                :color="getUsageColor(node.cpu.usage)"
+                label="CPU"
+                :size="105"
+              />
+              <PieChart3D 
+                :value="node.memory.usage" 
+                :color="getUsageColor(node.memory.usage)"
+                label="Memory"
+                :size="105"
+              />
+              <PieChart3D 
+                :value="node.storage.usage" 
+                :color="getUsageColor(node.storage.usage)"
+                label="Storage"
+                :size="105"
+              />
             </div>
           </div>
           
-          <div class="resource-usage">
-            <div class="usage-item">
-              <div class="usage-header">
-                <span>CPU Usage</span>
-                <span class="usage-percent">{{ node.cpu.usage.toFixed(2) }}%</span>
-              </div>
-              <div class="usage-bar">
-                <div 
-                  class="usage-fill cpu" 
-                  :style="{ width: node.cpu.usage + '%' }"
-                ></div>
-              </div>
-            </div>
-            
-            <div class="usage-item">
-              <div class="usage-header">
-                <span>Memory Usage</span>
-                <span class="usage-percent">{{ node.memory.usage.toFixed(2) }}%</span>
-              </div>
-              <div class="usage-bar">
-                <div 
-                  class="usage-fill memory" 
-                  :style="{ width: node.memory.usage + '%' }"
-                ></div>
-              </div>
-            </div>
-            
-            <div class="usage-item">
-              <div class="usage-header">
-                <span>Storage Usage</span>
-                <span class="usage-percent">{{ node.storage.usage.toFixed(2) }}%</span>
-              </div>
-              <div class="usage-bar">
-                <div 
-                  class="usage-fill storage" 
-                  :style="{ width: node.storage.usage + '%' }"
-                ></div>
-              </div>
-            </div>
-          </div>
+
           
           <div class="node-actions">
             <button @click="viewNodeLogs(node)" class="action-btn logs">
@@ -121,6 +97,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch } from 'vue'
+import PieChart3D from './PieChart3D.vue'
 
 interface Node {
   id: string
@@ -179,6 +156,12 @@ const formatStorage = (gb: number): string => {
     return `${(gb / 1024).toFixed(2)} TB`
   }
   return `${gb} GB`
+}
+
+const getUsageColor = (usage: number): string => {
+  if (usage < 50) return '#22c55e' // Green
+  if (usage < 80) return '#f59e0b' // Orange
+  return '#ef4444' // Red
 }
 
 const viewNodeLogs = (node: Node) => {
@@ -265,8 +248,14 @@ watch(() => props.selectedClusterId, (newClusterId) => {
 onMounted(() => {
   clusters.value = generateMockClusters()
   
-  // Update data every 6 seconds
-  updateInterval = setInterval(updateNodeData, 6000)
+  // Auto-select first cluster
+  if (clusters.value.length > 0) {
+    selectedClusterId.value = clusters.value[0].id
+    loadNodes()
+  }
+  
+  // Update data every 5 seconds
+  updateInterval = setInterval(updateNodeData, 5000)
 })
 
 onUnmounted(() => {
@@ -281,7 +270,21 @@ onUnmounted(() => {
   background: var(--color-background-soft);
   border-radius: 12px;
   padding: 1.5rem;
-  border: 1px solid var(--color-border);
+  border: var(--border-3d);
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.node-details::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  border-radius: 12px 12px 0 0;
 }
 
 .details-header {
@@ -320,16 +323,30 @@ onUnmounted(() => {
 }
 
 .node-card {
-  background: var(--color-background);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
   border-radius: 8px;
   padding: 1.25rem;
-  border: 2px solid transparent;
+  border: var(--border-3d);
   transition: all 0.3s ease;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.node-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  border-radius: 8px 8px 0 0;
 }
 
 .node-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.9), 0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
 .node-card.status-ready {
@@ -387,75 +404,54 @@ onUnmounted(() => {
   color: #92400e;
 }
 
-.node-specs {
+.node-info {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  align-items: center;
+}
+
+.node-basic-info {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-border);
 }
 
-.spec-item {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.9rem;
-}
-
-.spec-label {
-  color: var(--color-text-mute);
-}
-
-.spec-value {
-  font-weight: 600;
-  color: var(--color-text);
-}
-
-.resource-usage {
-  margin-bottom: 1rem;
-}
-
-.usage-item {
-  margin-bottom: 0.75rem;
-}
-
-.usage-header {
+.info-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.25rem;
-  font-size: 0.85rem;
+  padding: 0.5rem;
+  background: linear-gradient(145deg, #ffffff, #f3f4f6);
+  border-radius: 4px;
+  border: var(--border-3d);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-inset);
+  transition: all 0.2s ease;
 }
 
-.usage-percent {
+.info-item:hover {
+  box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.9), inset -1px -1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.info-label {
+  font-weight: 500;
+  color: var(--color-text-mute);
+}
+
+.info-value {
   font-weight: 600;
   color: var(--color-text);
 }
 
-.usage-bar {
-  height: 6px;
-  background: var(--color-background-mute);
-  border-radius: 3px;
-  overflow: hidden;
+.node-metrics {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
-.usage-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.3s ease;
-}
 
-.usage-fill.cpu {
-  background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
-}
-
-.usage-fill.memory {
-  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ef4444);
-}
-
-.usage-fill.storage {
-  background: linear-gradient(90deg, #06b6d4, #f59e0b, #ef4444);
-}
 
 .node-actions {
   display: flex;
@@ -465,18 +461,37 @@ onUnmounted(() => {
 .action-btn {
   flex: 1;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-background);
+  border: var(--border-3d);
+  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
   color: var(--color-text);
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.85rem;
   transition: all 0.2s ease;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  border-radius: 6px 6px 0 0;
 }
 
 .action-btn:hover {
-  background: var(--color-background-mute);
   transform: translateY(-1px);
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-inset);
 }
 
 .action-btn.logs {

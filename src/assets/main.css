@@ -1,4 +1,88 @@
+:root {
+  --color-background: linear-gradient(145deg, #ffffff, #f8f9fa);
+  --color-background-soft: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  --color-background-mute: linear-gradient(145deg, #f3f4f6, #d1d5db);
+  
+  --color-border: #e5e7eb;
+  --color-border-hover: #d1d5db;
+  
+  --color-heading: #1f2937;
+  --color-text: #374151;
+  --color-text-mute: #6b7280;
+  
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  
+  /* 3D Effect Variables */
+  --shadow-light: 0 2px 8px rgba(255, 255, 255, 0.8);
+  --shadow-dark: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-inset: inset 2px 2px 4px rgba(255, 255, 255, 0.8), inset -2px -2px 4px rgba(0, 0, 0, 0.1);
+  --border-3d: 1px solid rgba(255, 255, 255, 0.3);
+}
+
 @import './base.css';
+
+/* Global 3D Styles */
+.card-3d {
+  background: var(--color-background-soft);
+  border: var(--border-3d);
+  border-radius: 12px;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.9), 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.card-3d::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  border-radius: 12px 12px 0 0;
+}
+
+.button-3d {
+  background: linear-gradient(145deg, #f8f9fa, #e5e7eb);
+  border: var(--border-3d);
+  border-radius: 8px;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.button-3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.button-3d:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-inset);
+}
+
+.input-3d {
+  background: var(--color-background);
+  border: var(--border-3d);
+  border-radius: 6px;
+  box-shadow: var(--shadow-inset);
+  transition: all 0.2s ease;
+}
+
+.input-3d:focus {
+  box-shadow: var(--shadow-inset), 0 0 0 2px rgba(59, 130, 246, 0.3);
+  outline: none;
+}
 
 #app {
   width: 100%;

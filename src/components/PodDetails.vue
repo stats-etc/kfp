@@ -61,69 +61,59 @@
             </div>
           </div>
           
-          <div class="pod-metadata">
-            <div class="metadata-item">
-              <span class="metadata-label">Image:</span>
-              <span class="metadata-value">{{ pod.image }}</span>
-            </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Pod IP:</span>
-              <span class="metadata-value">{{ pod.ip }}</span>
-            </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Host IP:</span>
-              <span class="metadata-value">{{ pod.hostIP }}</span>
-            </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Created:</span>
-              <span class="metadata-value">{{ formatDate(pod.createdAt) }}</span>
-            </div>
-            <div class="metadata-item">
-              <span class="metadata-label">Restarts:</span>
-              <span class="metadata-value">{{ pod.restartCount }}</span>
-            </div>
-          </div>
-          
-          <div class="pod-resources">
-            <div class="resource-item">
-              <div class="resource-header">
-                <span>CPU</span>
-                <span class="resource-usage">{{ pod.resources.cpu.used.toFixed(2) }}m / {{ pod.resources.cpu.limit.toFixed(2) }}m</span>
+          <div class="pod-info">
+             <div class="pod-basic-info">
+               <div class="info-item">
+                 <span class="info-label">Image:</span>
+                 <span class="info-value">{{ pod.image }}</span>
+               </div>
+               <div class="info-item">
+                 <span class="info-label">Pod IP:</span>
+                 <span class="info-value">{{ pod.ip }}</span>
+               </div>
+               <div class="info-item">
+                 <span class="info-label">Host IP:</span>
+                 <span class="info-value">{{ pod.hostIP }}</span>
+               </div>
+               <div class="info-item">
+                 <span class="info-label">Created:</span>
+                 <span class="info-value">{{ formatDate(pod.createdAt) }}</span>
+               </div>
+               <div class="info-item">
+                 <span class="info-label">Restarts:</span>
+                 <span class="info-value">{{ pod.restartCount }}</span>
+               </div>
+               <div v-if="pod.ports.length > 0" class="info-item">
+                 <span class="info-label">Ports:</span>
+                 <div class="ports-list">
+                   <span v-for="port in pod.ports" :key="port.port" class="port-tag">
+                     {{ port.port }}/{{ port.protocol }}
+                   </span>
+                 </div>
+               </div>
+             </div>
+             
+             <div class="pod-metrics">
+                <PieChart3D 
+                  :value="Math.min((pod.resources.cpu.used / pod.resources.cpu.limit) * 100, 100)" 
+                  :color="getUsageColor(Math.min((pod.resources.cpu.used / pod.resources.cpu.limit) * 100, 100))"
+                  label="CPU"
+                  :size="105"
+                />
+                <PieChart3D 
+                  :value="Math.min((pod.resources.memory.used / pod.resources.memory.limit) * 100, 100)" 
+                  :color="getUsageColor(Math.min((pod.resources.memory.used / pod.resources.memory.limit) * 100, 100))"
+                  label="Memory"
+                  :size="105"
+                />
+                <PieChart3D 
+                  :value="Math.min((pod.resources.storage.used / pod.resources.storage.limit) * 100, 100)" 
+                  :color="getUsageColor(Math.min((pod.resources.storage.used / pod.resources.storage.limit) * 100, 100))"
+                  label="Storage"
+                  :size="105"
+                />
               </div>
-              <div class="resource-bar">
-                <div 
-                  class="resource-fill cpu" 
-                  :style="{ width: (pod.resources.cpu.used / pod.resources.cpu.limit * 100).toFixed(2) + '%' }"
-                ></div>
-              </div>
-            </div>
-            
-            <div class="resource-item">
-              <div class="resource-header">
-                <span>Memory</span>
-                <span class="resource-usage">{{ formatMemory(pod.resources.memory.used) }} / {{ formatMemory(pod.resources.memory.limit) }}</span>
-              </div>
-              <div class="resource-bar">
-                <div 
-                  class="resource-fill memory" 
-                  :style="{ width: (pod.resources.memory.used / pod.resources.memory.limit * 100).toFixed(2) + '%' }"
-                ></div>
-              </div>
-            </div>
-          </div>
-          
-          <div class="pod-ports" v-if="pod.ports.length > 0">
-            <div class="ports-label">Ports:</div>
-            <div class="ports-list">
-              <span 
-                v-for="port in pod.ports" 
-                :key="port.port"
-                class="port-tag"
-              >
-                {{ port.port }}/{{ port.protocol }}
-              </span>
-            </div>
-          </div>
+           </div>
           
           <div class="pod-actions">
             <button @click="viewPodLogs(pod)" class="action-btn logs">
@@ -158,6 +148,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import PodDescribeModal from './PodDescribeModal.vue'
+import PieChart3D from './PieChart3D.vue'
 
 interface Pod {
   id: string
@@ -177,6 +168,10 @@ interface Pod {
     memory: {
       used: number // in MB
       limit: number // in MB
+    }
+    storage: {
+      used: number // GB
+      limit: number // GB
     }
   }
   ports: Array<{
@@ -265,6 +260,12 @@ const filterPods = () => {
   // Filtering is handled by computed property
 }
 
+const getUsageColor = (percentage: number): string => {
+  if (percentage < 50) return '#22c55e'
+  if (percentage < 80) return '#f59e0b'
+  return '#ef4444'
+}
+
 const loadPods = () => {
   if (!selectedNodeId.value) {
     pods.value = []
@@ -312,6 +313,10 @@ const loadPods = () => {
         memory: {
           used: Math.floor(Math.random() * 1500) + 100,
           limit: Math.floor(Math.random() * 2000) + 1000
+        },
+        storage: {
+          used: Math.floor(Math.random() * 8) + 1,
+          limit: 10
         }
       },
       ports: Math.random() > 0.5 ? [
@@ -364,6 +369,8 @@ const updatePodData = () => {
         pod.resources.cpu.used + (Math.random() - 0.5) * 100))
       pod.resources.memory.used = Math.max(50, Math.min(pod.resources.memory.limit * 0.9, 
         pod.resources.memory.used + (Math.random() - 0.5) * 200))
+      pod.resources.storage.used = Math.max(0.5, Math.min(pod.resources.storage.limit * 0.9, 
+        pod.resources.storage.used + (Math.random() - 0.5) * 1))
     }
   })
 }
@@ -378,6 +385,13 @@ watch(() => props.selectedNodeId, (newNodeId) => {
 
 onMounted(() => {
   nodes.value = generateMockNodes()
+  
+  // Auto-select first non-header node
+  const firstNode = nodes.value.find(node => !node.isHeader)
+  if (firstNode) {
+    selectedNodeId.value = firstNode.id
+    loadPods()
+  }
   
   // Update data every 4 seconds
   updateInterval = setInterval(updatePodData, 4000)
@@ -395,7 +409,21 @@ onUnmounted(() => {
   background: var(--color-background-soft);
   border-radius: 12px;
   padding: 1.5rem;
-  border: 1px solid var(--color-border);
+  border: var(--border-3d);
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.pod-details::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  border-radius: 12px 12px 0 0;
 }
 
 .details-header {
@@ -483,14 +511,33 @@ onUnmounted(() => {
 }
 
 .pod-card {
-  background: var(--color-background-soft);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
   border-radius: 8px;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  transition: all 0.2s ease;
+  padding: 1.5rem;
+  border: var(--border-3d);
+  transition: all 0.3s ease;
   width: 100%;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.pod-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  border-radius: 8px 8px 0 0;
+}
+
+.pod-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.9), 0 12px 32px rgba(0, 0, 0, 0.2);
 }
 
 .pod-card:hover {
@@ -565,92 +612,63 @@ onUnmounted(() => {
   color: #1e40af;
 }
 
-.pod-metadata {
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.metadata-item {
+.pod-info {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-  font-size: 0.85rem;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  align-items: center;
 }
 
-.metadata-label {
-  color: var(--color-text-mute);
-  min-width: 60px;
+.pod-basic-info {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }
 
-.metadata-value {
-  font-weight: 500;
-  color: var(--color-text);
-  text-align: right;
-  word-break: break-all;
+.pod-metrics {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
 }
 
-.pod-resources {
-  margin-bottom: 1rem;
-}
-
-.resource-item {
-  margin-bottom: 0.75rem;
-}
-
-.resource-header {
+.info-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.25rem;
+  padding: 0.5rem;
+  background: linear-gradient(145deg, #ffffff, #f3f4f6);
+  border-radius: 4px;
+  border: var(--border-3d);
   font-size: 0.8rem;
+  box-shadow: var(--shadow-inset);
+  transition: all 0.2s ease;
 }
 
-.resource-usage {
+.info-item:hover {
+  box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.9), inset -1px -1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.info-label {
+  font-weight: 500;
+  color: var(--color-text-mute);
+}
+
+.info-value {
   font-weight: 600;
   color: var(--color-text);
-}
-
-.resource-bar {
-  height: 4px;
-  background: var(--color-background-mute);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.resource-fill {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.3s ease;
-}
-
-.resource-fill.cpu {
-  background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
-}
-
-.resource-fill.memory {
-  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ef4444);
-}
-
-.pod-ports {
-  margin-bottom: 1rem;
-}
-
-.ports-label {
-  font-size: 0.8rem;
-  color: var(--color-text-mute);
-  margin-bottom: 0.5rem;
 }
 
 .ports-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
+  margin-top: 0.25rem;
 }
 
 .port-tag {
-  background: var(--color-background-mute);
-  color: var(--color-text);
+  background: var(--color-primary);
+  color: white;
   padding: 0.125rem 0.5rem;
   border-radius: 12px;
   font-size: 0.75rem;

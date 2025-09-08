@@ -21,42 +21,31 @@
           </div>
         </div>
         <div class="cluster-info">
-          <div class="info-item">
-            <span class="label">Nodes:</span>
-            <span class="value">{{ cluster.nodeCount }}</span>
-          </div>
-          <div class="info-item">
-            <span class="label">Pods:</span>
-            <span class="value">{{ cluster.podCount }}</span>
-          </div>
-          <div class="info-item">
-              <span class="label">CPU Usage:</span>
-              <span class="value">{{ cluster.cpuUsage.toFixed(2) }}%</span>
+          <div class="cluster-basic-info">
+            <div class="info-item">
+              <span class="info-label">Nodes:</span>
+              <span class="info-value">{{ cluster.nodeCount }}</span>
             </div>
             <div class="info-item">
-              <span class="label">Memory:</span>
-              <span class="value">{{ cluster.memoryUsage.toFixed(2) }}%</span>
-            </div>
-        </div>
-        <div class="cluster-resources">
-          <div class="resource-bar">
-            <div class="resource-label">CPU</div>
-            <div class="progress-bar">
-              <div 
-                class="progress-fill cpu" 
-                :style="{ width: cluster.cpuUsage + '%' }"
-              ></div>
+              <span class="info-label">Pods:</span>
+              <span class="info-value">{{ cluster.podCount }}</span>
             </div>
           </div>
-          <div class="resource-bar">
-            <div class="resource-label">Memory</div>
-            <div class="progress-bar">
-              <div 
-                class="progress-fill memory" 
-                :style="{ width: cluster.memoryUsage + '%' }"
-              ></div>
-            </div>
-          </div>
+          
+          <div class="cluster-metrics">
+             <PieChart3D 
+               :value="cluster.cpuUsage" 
+               :color="getUsageColor(cluster.cpuUsage)"
+               label="CPU"
+               :size="105"
+             />
+             <PieChart3D 
+               :value="cluster.memoryUsage" 
+               :color="getUsageColor(cluster.memoryUsage)"
+               label="Memory"
+               :size="105"
+             />
+           </div>
         </div>
       </div>
     </div>
@@ -65,6 +54,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import PieChart3D from './PieChart3D.vue'
 
 interface Cluster {
   id: string
@@ -111,6 +101,12 @@ const generateMockClusters = (): Cluster[] => {
 // Update cluster data periodically
 let updateInterval: number
 
+const getUsageColor = (usage: number): string => {
+  if (usage < 50) return '#22c55e' // Green
+  if (usage < 80) return '#f59e0b' // Orange
+  return '#ef4444' // Red
+}
+
 const updateClusterData = () => {
   clusters.value.forEach(cluster => {
     // Simulate resource usage changes
@@ -143,7 +139,21 @@ onUnmounted(() => {
   background: var(--color-background-soft);
   border-radius: 12px;
   padding: 1.5rem;
-  border: 1px solid var(--color-border);
+  border: var(--border-3d);
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.cluster-status::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  border-radius: 12px 12px 0 0;
 }
 
 .status-header {
@@ -176,17 +186,36 @@ onUnmounted(() => {
 }
 
 .cluster-card {
-  background: var(--color-background);
+  background: linear-gradient(145deg, #ffffff, #f8f9fa);
   border-radius: 8px;
   padding: 1rem;
-  border: 2px solid transparent;
+  border: var(--border-3d);
   cursor: pointer;
   transition: all 0.3s ease;
+  box-shadow: var(--shadow-light), var(--shadow-dark);
+  position: relative;
+  overflow: hidden;
+}
+
+.cluster-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  border-radius: 8px 8px 0 0;
 }
 
 .cluster-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.9), 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.cluster-card:active {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-inset);
 }
 
 .cluster-card.status-healthy {
@@ -247,64 +276,49 @@ onUnmounted(() => {
 }
 
 .cluster-info {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0;
+  align-items: center;
+}
+
+.cluster-basic-info {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  margin-bottom: 1rem;
 }
 
 .info-item {
   display: flex;
   justify-content: space-between;
-  font-size: 0.9rem;
+  align-items: center;
+  padding: 0.5rem;
+  background: linear-gradient(145deg, #ffffff, #f3f4f6);
+  border-radius: 4px;
+  border: var(--border-3d);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-inset);
+  transition: all 0.2s ease;
 }
 
-.info-item .label {
+.info-item:hover {
+  box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.9), inset -1px -1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.info-label {
+  font-weight: 500;
   color: var(--color-text-mute);
 }
 
-.info-item .value {
+.info-value {
   font-weight: 600;
   color: var(--color-text);
 }
 
-.cluster-resources {
+.cluster-metrics {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.resource-bar {
-  display: flex;
+  gap: 1rem;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.resource-label {
-  min-width: 60px;
-  font-size: 0.8rem;
-  color: var(--color-text-mute);
-}
-
-.progress-bar {
-  flex: 1;
-  height: 6px;
-  background: var(--color-background-mute);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.3s ease;
-}
-
-.progress-fill.cpu {
-  background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
-}
-
-.progress-fill.memory {
-  background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ef4444);
 }
 </style>
